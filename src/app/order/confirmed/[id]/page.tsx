@@ -1,9 +1,15 @@
 import medusaRequest from "@lib/medusa-fetch"
 import OrderCompletedTemplate from "@modules/order/templates/order-completed-template"
 import PageLayout from "app/page-layout"
+import { Metadata } from "next"
 
 type Props = {
   params: { id: string }
+}
+
+export const metadata: Metadata = {
+  title: "Order Confirmed",
+  description: "You purchase was successful",
 }
 
 export default async function CollectionPage({ params }: Props) {
@@ -11,9 +17,5 @@ export default async function CollectionPage({ params }: Props) {
     (res) => res.body
   )
 
-  return (
-    <PageLayout>
-      <OrderCompletedTemplate order={order} />
-    </PageLayout>
-  )
+  return <OrderCompletedTemplate order={order} />
 }
