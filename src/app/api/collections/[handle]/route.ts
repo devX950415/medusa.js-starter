@@ -60,7 +60,12 @@ async function getProductsByCollectionId(
   collection_id: string,
   params: Record<string, any>
 ): Promise<{ rows: ProductDTO[]; metadata: Record<string, any> }> {
-  const { query } = await MedusaApp({
+  // Extract the query parameters
+  let { currency_code } = params
+
+  currency_code = currency_code && currency_code.toUpperCase()
+
+  const { query, modules } = await MedusaApp({
     modulesConfig: [
       {
         module: Modules.PRODUCT,
@@ -82,6 +87,7 @@ async function getProductsByCollectionId(
     filters: {
       collection_id: [collection_id],
     },
+    currency_code,
   }
 
   const productsQuery = `#graphql
@@ -122,17 +128,42 @@ async function getProductsByCollectionId(
                 value
                 title
             }
-            prices {
-                money_amount {
-                  amount
-                  currency_code
-            }
+            price {
+              price_set {
+                id
+              }
           }
         }
       }
     }`
 
-  const response = await query(productsQuery, filters)
+  const { rows, metadata } = await query(productsQuery, filters)
 
-  return response
+  for (const product of rows) {
+    for (const variant of product.variants) {
+      const priceSetIds = variant.price.map((price) => price.price_set.id)
+
+      const prices = await modules.pricingService.calculatePrices(
+        { id: priceSetIds },
+        {
+          context: { currency_code },
+        }
+      )
+
+      const price = prices.find(
+        (price) => price.currency_code === currency_code
+      )
+
+      if (!price) continue
+
+      delete variant.price
+      variant.price = price
+      variant.calculated_price = price.amount
+    }
+  }
+
+  return {
+    rows,
+    metadata,
+  }
 }
