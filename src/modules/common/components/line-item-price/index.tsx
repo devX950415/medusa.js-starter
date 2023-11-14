@@ -20,10 +20,10 @@ const LineItemPrice = ({
   const hasReducedPrice = (item.total || 0) < originalPrice
 
   return (
-    <div className="flex flex-col text-gray-700 text-right">
+    <div className="flex flex-col text-ui-fg-subtle">
       <span
         className={clsx("text-base-regular", {
-          "text-rose-600": hasReducedPrice,
+          "text-ui-fg-interactive": hasReducedPrice,
         })}
       >
         {formatAmount({
@@ -36,7 +36,7 @@ const LineItemPrice = ({
         <>
           <p>
             {style === "default" && (
-              <span className="text-gray-500">Original: </span>
+              <span className="text-ui-fg-subtle">Original: </span>
             )}
             <span className="line-through">
               {formatAmount({
@@ -47,7 +47,7 @@ const LineItemPrice = ({
             </span>
           </p>
           {style === "default" && (
-            <span className="text-rose-600">
+            <span className="text-ui-fg-interactive">
               -{getPercentageDiff(originalPrice, item.total || 0)}%
             </span>
           )}
