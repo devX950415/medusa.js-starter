@@ -1,6 +1,5 @@
 import { ErrorMessage } from "@hookform/error-message"
-import { IconBadge } from "@medusajs/ui"
-import ChevronDown from "@modules/common/icons/chevron-down"
+import { ChevronUpDown } from "@medusajs/icons"
 import clsx from "clsx"
 import {
   forwardRef,
@@ -52,29 +51,29 @@ const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
 
     return (
       <div>
-        <IconBadge
+        <div
           onFocus={() => innerRef.current?.focus()}
           onBlur={() => innerRef.current?.blur()}
           className={clsx(
-            "relative flex items-center txt-compact-small border text-ui-fg-base group",
+            "relative flex items-center text-base-regular border border-ui-border-base bg-ui-bg-subtle rounded-md hover:bg-ui-bg-field-hover",
             className,
             {
-              "text-ui-fg-subtle": isPlaceholder,
+              "text-ui-fg-muted": isPlaceholder,
             }
           )}
         >
           <select
             ref={innerRef}
             {...props}
-            className="appearance-none bg-transparent border-none px-4 transition-colors duration-150 focus:border-gray-700 outline-none w-16 h-16 items-center justify-center"
+            className="appearance-none flex-1 bg-transparent border-none px-4 py-2.5 transition-colors duration-150 outline-none "
           >
             <option value="">{placeholder}</option>
             {children}
           </select>
-          <span className="absolute flex pointer-events-none justify-end w-8 group-hover:animate-pulse">
-            <ChevronDown />
+          <span className="absolute right-4 inset-y-0 flex items-center pointer-events-none ">
+            <ChevronUpDown />
           </span>
-        </IconBadge>
+        </div>
         {hasError && props.name && (
           <ErrorMessage
             errors={errors}
